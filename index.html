@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#060d20" />
+  <title>DAL Ceria — PWA Client (Cloudflare / GitHub Pages)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060d20;
+      --card: #0f172a;
+      --border: rgba(148, 163, 184, 0.25);
+      --gold: #fde047;
+      --sky: #38bdf8;
+      --emerald: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #172554, var(--bg) 65%);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      padding: 16px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    h1 { margin: 0; font-size: 1.2rem; color: var(--gold); }
+    .sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    input, select, textarea {
+      background: #040918;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+    input[type="url"] { flex: 1 1 280px; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-color: #7dd3fc; }
+    button.gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; border-color: #fde047; }
+    button.emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border-color: #6ee7b7; }
+    .ar { font-family: "Amiri", serif; font-size: 1.7rem; color: var(--gold); direction: rtl; text-align: right; }
+    .status { font-size: 0.82rem; font-weight: 700; color: var(--sky); margin-top: 8px; min-height: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .item-box { background: #040918; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div>
+          <h1>🌙 DAL Ceria — PWA Client</h1>
+          <div class="sub">Terhubung langsung ke backend Google Apps Script via <code>doPost(e)</code> (bebas batasan mikrofon iframe).</div>
+        </div>
+        <span id="pwaNetBadge" style="font-size:0.76rem;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(52,211,153,0.18);color:#6ee7b7;border:1px solid #34d399;">● Online</span>
+      </div>
+      <div class="row">
+        <input type="url" id="inpGasUrl" placeholder="Tempel URL Web App GAS (.../exec)" />
+        <button type="button" id="btnSaveGasUrl" class="primary">💾 Simpan &amp; Tes Ping</button>
+      </div>
+      <div id="connStatus" class="status"></div>
+    </div>
+
+    <div class="card">
+      <div class="top">
+        <strong style="color:var(--gold);">📚 Muat Materi JSON (Cache Offline)</strong>
+        <div class="row" style="margin-top:0;">
+          <select id="selLevel">
+            <option value="1">Marhalah 1</option>
+            <option value="2">Marhalah 2</option>
+            <option value="3">Marhalah 3</option>
+          </select>
+          <select id="selMeeting">
+            <option value="1">Pertemuan 1</option>
+            <option value="2">Pertemuan 2</option>
+            <option value="3">Pertemuan 3</option>
+          </select>
+          <button type="button" id="btnLoadPkg" class="emerald">⬇️ Muat Paket</button>
+        </div>
+      </div>
+      <div id="pkgGrid" class="grid"></div>
+    </div>
+
+    <div class="card">
+      <strong style="color:var(--gold);">🎙️ Uji Pelafalan Native Mic (Opus 28kbps / WAV iOS)</strong>
+      <div class="row">
+        <input type="text" id="inpTargetAr" value="بَ" dir="rtl" style="width:120px;font-family:'Amiri',serif;font-size:1.3rem;text-align:center;" />
+        <button type="button" id="btnPwaRec" class="emerald">🎙️ Rekam Suara</button>
+        <button type="button" id="btnPwaPlay" style="display:none;">▶️ Putar Ulang</button>
+        <button type="button" id="btnPwaGrade" class="gold" style="display:none;">🤖 Nilai AI</button>
+      </div>
+      <div id="micStatus" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const LS_URL = "DAL_PWA_GAS_URL_V1";
+      const LS_PKG_PREFIX = "DAL_PWA_PKG_";
+      const urlInp = document.getElementById("inpGasUrl");
+      const connStatus = document.getElementById("connStatus");
+      const micStatus = document.getElementById("micStatus");
+      const netBadge = document.getElementById("pwaNetBadge");
+
+      urlInp.value = localStorage.getItem(LS_URL) || "";
+
+      function syncOnlineBadge() {
+        const on = navigator.onLine;
+        netBadge.textContent = on ? "● Online" : "● Offline (Cache)";
+        netBadge.style.color = on ? "#6ee7b7" : "#fde047";
+      }
+      window.addEventListener("online", syncOnlineBadge);
+      window.addEventListener("offline", syncOnlineBadge);
+      syncOnlineBadge();
+
+      async function dalApiPost(action, payload) {
+        const gasUrl = (urlInp.value || localStorage.getItem(LS_URL) || "").trim();
+        if (!gasUrl) throw new Error("URL Web App GAS belum diisi.");
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: action, payload: payload || {} })
+        });
+        const txt = await res.text();
+        return JSON.parse(txt);
+      }
+
+      document.getElementById("btnSaveGasUrl").onclick = async function () {
+        const val = (urlInp.value || "").trim();
+        if (!val) { connStatus.textContent = "⚠️ Tempel URL .../exec dulu."; return; }
+        localStorage.setItem(LS_URL, val);
+        connStatus.style.color = "#fde047";
+        connStatus.textContent = "⏳ Menguji koneksi doPost(e)...";
+        try {
+          const r = await dalApiPost("ping", {});
+          if (r && r.ok) {
+            connStatus.style.color = "#6ee7b7";
+            connStatus.textContent = "✅ Terhubung ke " + r.service + " (" + r.version + ")";
+          } else {
+            connStatus.style.color = "#fda4af";
+            connStatus.textContent = "❌ Respon gagal: " + ((r && r.error) || "Unknown");
+          }
+        } catch (err) {
+          connStatus.style.color = "#fda4af";
+          connStatus.textContent = "❌ Gagal terhubung: " + (err.message || err);
+        }
+      };
+
+      document.getElementById("btnLoadPkg").onclick = async function () {
+        const lvl = Number(document.getElementById("selLevel").value || 1);
+        const mt = Number(document.getElementById("selMeeting").value || 1);
+        const cacheKey = LS_PKG_PREFIX + "M" + lvl + "_P" + mt;
+        const grid = document.getElementById("pkgGrid");
+        connStatus.style.color = "#7dd3fc";
+        connStatus.textContent = "⏳ Mengambil paket M" + lvl + " P" + mt + "...";
+        try {
+          const res = await dalApiPost("getMarhalahMeetingPackage", { levelNum: lvl, meetingNum: mt });
+          const pkt = (res && res.packet) ? res.packet : res;
+          localStorage.setItem(cacheKey, JSON.stringify(pkt));
+          renderPkg(pkt);
+          connStatus.style.color = "#6ee7b7";
+          connStatus.textContent = "✅ Paket M" + lvl + " P" + mt + " dimuat & disimpan offline.";
+        } catch (err) {
+          const cached = localStorage.getItem(cacheKey);
+          if (cached) {
+            renderPkg(JSON.parse(cached));
+            connStatus.style.color = "#fde047";
+            connStatus.textContent = "📦 Memuat dari cache offline lokal.";
+          } else {
+            grid.innerHTML = "";
+            connStatus.style.color = "#fda4af";
+            connStatus.textContent = "❌ Gagal memuat paket: " + (err.message || err);
+          }
+        }
+      };
+
+      function renderPkg(pkt) {
+        const grid = document.getElementById("pkgGrid");
+        const items = (pkt && Array.isArray(pkt.items)) ? pkt.items : [];
+        if (!items.length) {
+          grid.innerHTML = '<div class="item-box">Tidak ada item di pertemuan ini.</div>';
+          return;
+        }
+        grid.innerHTML = items.slice(0, 12).map(function (it) {
+          return '<div class="item-box"><div class="ar">' + (it.ar || it.arab || "") + '</div><div style="font-weight:700;margin-top:6px;">' + (it.latin || it.label || "") + '</div><div style="font-size:0.78rem;color:#94a3b8;margin-top:2px;">' + (it.desc || it.arti || "") + '</div></div>';
+        }).join("");
+      }
+
+      // Opus 28kbps + WAV iOS Fallback Recorder
+      let recActive = false, recCtrl = null, recStream = null, pendingBlob = null, blobUrl = null;
+
+      function pickMime() {
+        if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") return "";
+        const list = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
+        for (let i = 0; i < list.length; i++) {
+          try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
+        }
+        return "";
+      }
+
+      function encodeWav16k(chunks, srcRate) {
+        let len = 0;
+        for (let i = 0; i < chunks.length; i++) len += chunks[i].length;
+        const merged = new Float32Array(len);
+        let off = 0;
+        for (let i = 0; i < chunks.length; i++) { merged.set(chunks[i], off); off += chunks[i].length; }
+        const ratio = srcRate > 16000 ? (srcRate / 16000) : 1;
+        const outLen = Math.max(1, Math.floor(merged.length / ratio));
+        const buf = new ArrayBuffer(44 + outLen * 2);
+        const v = new DataView(buf);
+        const ws = (p, s) => { for (let i = 0; i < s.length; i++) v.setUint8(p + i, s.charCodeAt(i)); };
+        ws(0, "RIFF"); v.setUint32(4, 36 + outLen * 2, true); ws(8, "WAVE");
+        ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        ws(36, "data"); v.setUint32(40, outLen * 2, true);
+        let idx = 44;
+        for (let i = 0; i < outLen; i++) {
+          const s = Math.max(-1, Math.min(1, merged[Math.min(merged.length - 1, Math.floor(i * ratio))]));
+          v.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          idx += 2;
+        }
+        return new Blob([v], { type: "audio/wav" });
+      }
+
+      document.getElementById("btnPwaRec").onclick = async function () {
+        const playBtn = document.getElementById("btnPwaPlay");
+        const gradeBtn = document.getElementById("btnPwaGrade");
+        if (recActive && recCtrl) {
+          recActive = false;
+          recCtrl.stop();
+          this.textContent = "🎙️ Rekam Suara";
+          return;
+        }
+        pendingBlob = null;
+        playBtn.style.display = "none";
+        gradeBtn.style.display = "none";
+        try {
+          recStream = await navigator.mediaDevices.getUserMedia({
+            audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          }).catch(() => navigator.mediaDevices.getUserMedia({ audio: true }));
+          recActive = true;
+          this.textContent = "⏹️ Stop Rekam";
+          micStatus.style.color = "#fde047";
+          micStatus.textContent = "🎧 Merekam suara...";
+          const mime = pickMime();
+          const onReady = (blob) => {
+            pendingBlob = blob;
+            if (blobUrl) URL.revokeObjectURL(blobUrl);
+            blobUrl = URL.createObjectURL(blob);
+            playBtn.style.display = "inline-block";
+            gradeBtn.style.display = "inline-block";
+            playBtn.onclick = () => new Audio(blobUrl).play();
+            gradeBtn.onclick = () => {
+              const rd = new FileReader();
+              rd.onload = async () => {
+                micStatus.style.color = "#7dd3fc";
+                micStatus.textContent = "🤖 AI sedang menilai...";
+                try {
+                  const res = await dalApiPost("gradePronunciation", {
+                    targetText: document.getElementById("inpTargetAr").value || "بَ",
+                    base64Audio: rd.result,
+                    mimeType: blob.type || "audio/webm"
+                  });
+                  micStatus.style.color = res && res.isCorrect ? "#6ee7b7" : "#fda4af";
+                  micStatus.textContent = (res && res.isCorrect ? "✅ BETUL! " : "❌ SALAH! ") + ((res && res.feedback) || (res && res.error) || "");
+                } catch (e) {
+                  micStatus.style.color = "#fda4af";
+                  micStatus.textContent = "❌ Gagal menilai: " + (e.message || e);
+                }
+              };
+              rd.readAsDataURL(blob);
+            };
+            micStatus.style.color = "#6ee7b7";
+            micStatus.textContent = "🎧 Rekaman siap (" + Math.max(1, Math.round(blob.size / 1024)) + " KB). Klik ▶️ Putar Ulang lalu 🤖 Nilai AI!";
+          };
+          if (typeof MediaRecorder !== "undefined" && mime) {
+            const chunks = [];
+            const mr = new MediaRecorder(recStream, { mimeType: mime, audioBitsPerSecond: 28000 });
+            mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+            mr.onstop = () => {
+              recStream.getTracks().forEach(t => t.stop());
+              onReady(new Blob(chunks, { type: mr.mimeType || mime }));
+            };
+            mr.start();
+            recCtrl = { stop: () => { if (mr.state !== "inactive") mr.stop(); } };
+          } else {
+            const ACtx = window.AudioContext || window.webkitAudioContext;
+            const actx = new ACtx();
+            const src = actx.createMediaStreamSource(recStream);
+            const proc = actx.createScriptProcessor(4096, 1, 1);
+            const pcm = [];
+            proc.onaudioprocess = (ev) => pcm.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+            src.connect(proc); proc.connect(actx.destination);
+            recCtrl = {
+              stop: () => {
+                proc.disconnect(); src.disconnect();
+                recStream.getTracks().forEach(t => t.stop());
+                const wav = encodeWav16k(pcm, actx.sampleRate || 44100);
+                actx.close();
+                onReady(wav);
+              }
+            };
+          }
+        } catch (err) {
+          micStatus.style.color = "#fda4af";
+          micStatus.textContent = "⚠️ Izin mikrofon ditolak: " + (err.message || err);
+        }
+      };
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>
