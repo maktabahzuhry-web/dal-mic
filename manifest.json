@@ -1,0 +1,8 @@
+{
+  "name": "DAL Ceria — Digital Arabic Learning",
+  "short_name": "DAL Ceria",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060d20",
+  "theme_color": "#060d20"
+}
